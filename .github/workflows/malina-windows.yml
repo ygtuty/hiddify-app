@@ -1,0 +1,25 @@
+name: Malina Windows
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - name: Apply Malina theme
+        shell: bash
+        run: bash apply-malina.sh
+      - uses: ./.github/actions/setup-flutter
+        with:
+          platform: windows
+      - name: Build Release
+        run: make windows-validate
+      - name: Zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath Malina-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Malina-windows-x64
+          path: Malina-windows-x64.zip
